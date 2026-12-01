@@ -9,8 +9,10 @@ namespace Crescendo
     {
         private IWavePlayer? outputDevice;
         private AudioFileReader? audioFile;
-        private Dictionary<string, string> songPaths = new Dictionary<string, string>(); // for ano shorten ng name ng file
-        private Dictionary<string, List<string>> playlists = new Dictionary<string, List<string>>(); // this variable naman is for the playlist
+        // Stores the file path using the song name as the key.
+        private Dictionary<string, string> songPaths = new Dictionary<string, string>();
+        // Stores each playlist and the songs inside it.
+        private Dictionary<string, List<string>> playlists = new Dictionary<string, List<string>>();
         private string? currentSongName;
         private List<string> playbackOrder = new List<string>();
         private int currentSongIndex = -1;
@@ -19,6 +21,7 @@ namespace Crescendo
 
         private string GetPlaybackSourceKey()
         {
+            // Tells the player whether it is using the library or a playlist.
             if (playlistSongsListBox.SelectedItem is string)
             {
                 return "playlist:" + playlistListBox.SelectedItem;
@@ -31,6 +34,7 @@ namespace Crescendo
         {
             List<string> songs = new List<string>();
 
+            // Get songs from the selected playlist, if there is one.
             if (playlistSongsListBox.SelectedItem is string)
             {
                 if (playlistListBox.SelectedItem is string selectedPlaylist)
@@ -40,6 +44,7 @@ namespace Crescendo
             }
             else
             {
+                // Otherwise, use all songs in the music library.
                 foreach (string song in songListBox.Items)
                 {
                     songs.Add(song);
@@ -53,6 +58,7 @@ namespace Crescendo
         {
             playbackOrder = GetCurrentSongs();
 
+            // Mix the song order when shuffle is turned on.
             if (isShuffleEnabled)
             {
                 Random random = new Random();
@@ -104,6 +110,7 @@ namespace Crescendo
                 return;
             }
 
+            // Update the time labels and progress bar while the song plays.
             currentTimeLabel.Text = audioFile.CurrentTime.ToString(@"mm\:ss");
             durationLabel.Text = audioFile.TotalTime.ToString(@"mm\:ss");
 
@@ -112,11 +119,13 @@ namespace Crescendo
         }
         public Form1()
         {
+            // Load the controls created by the Windows Forms Designer.
             InitializeComponent();
         }
 
         private void loadMusicButton_Click(object sender, EventArgs e)
         {
+            // Let the user choose a music file from the computer.
             OpenFileDialog openFileDialog = new OpenFileDialog();
             openFileDialog.Filter = "Music Files|*.mp3;*.wav;*.flac|All Files|*.*";
 
@@ -125,6 +134,7 @@ namespace Crescendo
                 string selectedFilePath = openFileDialog.FileName;
                 string songName = Path.GetFileNameWithoutExtension(selectedFilePath);
 
+                // Save the path and show the song name in the list.
                 songPaths[songName] = selectedFilePath;
                 songListBox.Items.Add(songName);
             }
@@ -134,6 +144,7 @@ namespace Crescendo
         {
             string? selectedSongName = null;
 
+            // Check whether the song was selected from a playlist or the library.
             if (playlistSongsListBox.SelectedItem is string playlistSong)
             {
                 selectedSongName = playlistSong;
@@ -179,6 +190,7 @@ namespace Crescendo
                     return;
                 }
 
+                // Stop the old song before loading the new one.
                 outputDevice.Stop();
 
                 audioFile?.Dispose();
@@ -190,6 +202,7 @@ namespace Crescendo
 
                 currentSongLabel.Text = "Now Playing: " + selectedSongName;
 
+                // Read the artist and album information from the music file.
                 try
                 {
                     var file = TagLib.File.Create(selectedFilePath);
@@ -203,12 +216,14 @@ namespace Crescendo
                 }
             }
 
+            // Start the song and the timer that updates the progress bar.
             outputDevice.Play();
             playbackTimer.Start();
         }
 
         private void pauseButton_Click(object sender, EventArgs e)
         {
+            // Pause the song without resetting its position.
             if (outputDevice != null)
             {
                 outputDevice.Pause();
@@ -218,6 +233,7 @@ namespace Crescendo
 
         private void stopbutton_Click(object sender, EventArgs e)
         {
+            // Stop the song and return it to the beginning.
             if (outputDevice != null && audioFile != null)
             {
                 outputDevice.Stop();
@@ -230,6 +246,7 @@ namespace Crescendo
 
         private void addToPlaylistButton_Click(object sender, EventArgs e)
         {
+            // Add the selected library song to the selected playlist.
             if (songListBox.SelectedItem is not string selectedSong)
             {
                 MessageBox.Show("Please select a song first.");
@@ -249,6 +266,7 @@ namespace Crescendo
 
         private void createPlaylistButton_Click(object sender, EventArgs e)
         {
+            // Ask the user for a name and create an empty playlist.
             string playlistName = Microsoft.VisualBasic.Interaction.InputBox(
                 "Enter a name for your playlist:",
                 "New Playlist",
@@ -278,6 +296,7 @@ namespace Crescendo
                 return;
             }
 
+            // Show the songs that belong to the selected playlist.
             songListBox.ClearSelected();
 
             playlistSongsListBox.Items.Clear();
@@ -292,7 +311,7 @@ namespace Crescendo
 
         private void removeFromPlaylistButton_Click(object sender, EventArgs e)
         {
-            // Remove the selected song from a playlist
+            // Remove the selected song from a playlist.
             if (playlistSongsListBox.SelectedItem is string selectedSong)
             {
                 if (playlistListBox.SelectedItem is not string selectedPlaylist)
@@ -307,7 +326,7 @@ namespace Crescendo
                 return;
             }
 
-            // Remove the selected playlist
+            // If no playlist song is selected, remove the selected playlist.
             if (playlistListBox.SelectedItem is string playlistToRemove)
             {
                 DialogResult result = MessageBox.Show(
@@ -367,6 +386,7 @@ namespace Crescendo
 
         private void renamePlaylistButton_Click(object sender, EventArgs e)
         {
+            // Rename the selected playlist without losing its songs.
             if (playlistListBox.SelectedItem is not string oldName)
             {
                 MessageBox.Show("Please select a playlist to rename.");
@@ -422,11 +442,12 @@ namespace Crescendo
                 return;
             }
 
+            // Switch shuffle mode on or off.
             isShuffleEnabled = !isShuffleEnabled;
 
             UpdatePlaybackOrder();
 
-            // Keep the shuffle icon
+           
             shuffleButton.Text = "🔀";
 
             // Change appearance depending on shuffle state
@@ -446,6 +467,7 @@ namespace Crescendo
 
         private void previousButton_Click(object sender, EventArgs e)
         {
+            // Move to the previous song in the current order.
             if (playbackOrder.Count == 0)
             {
                 UpdatePlaybackOrder();
@@ -470,6 +492,7 @@ namespace Crescendo
 
         private void nextButton_Click(object sender, EventArgs e)
         {
+            // Move to the next song in the current order.
             if (playbackOrder.Count == 0)
             {
                 UpdatePlaybackOrder();

@@ -231,7 +231,7 @@
             durationLabel.AutoSize = true;
             durationLabel.Dock = DockStyle.Right;
             durationLabel.ForeColor = Color.Gainsboro;
-            durationLabel.Location = new Point(1002, 0);
+            durationLabel.Location = new Point(1039, 0);
             durationLabel.Name = "durationLabel";
             durationLabel.Size = new Size(44, 20);
             durationLabel.TabIndex = 7;
@@ -256,7 +256,7 @@
             progressBarPanel.Controls.Add(currentTimeLabel);
             progressBarPanel.Location = new Point(92, 163);
             progressBarPanel.Name = "progressBarPanel";
-            progressBarPanel.Size = new Size(1046, 42);
+            progressBarPanel.Size = new Size(1083, 42);
             progressBarPanel.TabIndex = 8;
             // 
             // progressFillPanel
