@@ -438,7 +438,7 @@ namespace Crescendo
             }
             else
             {
-                shuffleButton.BackColor = System.Drawing.SystemColors.Control;
+                shuffleButton.BackColor = System.Drawing.Color.FromArgb(10, 10, 14);
             }
         }
 

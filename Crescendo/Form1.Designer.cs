@@ -59,11 +59,14 @@
             // 
             // songListBox
             // 
+            songListBox.BackColor = Color.FromArgb(16, 16, 21);
+            songListBox.BorderStyle = BorderStyle.FixedSingle;
             songListBox.Dock = DockStyle.Fill;
+            songListBox.ForeColor = Color.Gainsboro;
             songListBox.FormattingEnabled = true;
             songListBox.Location = new Point(3, 3);
             songListBox.Name = "songListBox";
-            songListBox.Size = new Size(205, 218);
+            songListBox.Size = new Size(412, 454);
             songListBox.TabIndex = 0;
             songListBox.SelectedIndexChanged += songListBox_SelectedIndexChanged;
             // 
@@ -71,11 +74,12 @@
             // 
             playButton.Anchor = AnchorStyles.Top;
             playButton.FlatAppearance.BorderSize = 0;
-            playButton.FlatAppearance.MouseDownBackColor = Color.LightGray;
-            playButton.FlatAppearance.MouseOverBackColor = Color.Silver;
+            playButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            playButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(45, 28, 48);
             playButton.FlatStyle = FlatStyle.Flat;
             playButton.Font = new Font("Segoe UI Symbol", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            playButton.Location = new Point(178, 116);
+            playButton.ForeColor = Color.Gainsboro;
+            playButton.Location = new Point(552, 105);
             playButton.Name = "playButton";
             playButton.Size = new Size(102, 44);
             playButton.TabIndex = 1;
@@ -87,11 +91,12 @@
             // 
             pauseButton.Anchor = AnchorStyles.Top;
             pauseButton.FlatAppearance.BorderSize = 0;
-            pauseButton.FlatAppearance.MouseDownBackColor = Color.LightGray;
-            pauseButton.FlatAppearance.MouseOverBackColor = Color.Silver;
+            pauseButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            pauseButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(45, 28, 48);
             pauseButton.FlatStyle = FlatStyle.Flat;
             pauseButton.Font = new Font("Segoe UI Symbol", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            pauseButton.Location = new Point(286, 116);
+            pauseButton.ForeColor = Color.Gainsboro;
+            pauseButton.Location = new Point(662, 105);
             pauseButton.Name = "pauseButton";
             pauseButton.Size = new Size(104, 44);
             pauseButton.TabIndex = 1;
@@ -103,11 +108,12 @@
             // 
             stopbutton.Anchor = AnchorStyles.Top;
             stopbutton.FlatAppearance.BorderSize = 0;
-            stopbutton.FlatAppearance.MouseDownBackColor = Color.LightGray;
-            stopbutton.FlatAppearance.MouseOverBackColor = Color.Silver;
+            stopbutton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            stopbutton.FlatAppearance.MouseOverBackColor = Color.FromArgb(45, 28, 48);
             stopbutton.FlatStyle = FlatStyle.Flat;
             stopbutton.Font = new Font("Segoe UI Symbol", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            stopbutton.Location = new Point(396, 116);
+            stopbutton.ForeColor = Color.Gainsboro;
+            stopbutton.Location = new Point(772, 105);
             stopbutton.Name = "stopbutton";
             stopbutton.Size = new Size(105, 44);
             stopbutton.TabIndex = 1;
@@ -117,10 +123,16 @@
             // 
             // loadMusicButton
             // 
+            loadMusicButton.BackColor = Color.FromArgb(16, 16, 21);
             loadMusicButton.Dock = DockStyle.Fill;
-            loadMusicButton.Location = new Point(3, 227);
+            loadMusicButton.FlatAppearance.BorderColor = Color.FromArgb(55, 24, 58);
+            loadMusicButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            loadMusicButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(35, 25, 38);
+            loadMusicButton.FlatStyle = FlatStyle.Flat;
+            loadMusicButton.ForeColor = Color.Gainsboro;
+            loadMusicButton.Location = new Point(3, 463);
             loadMusicButton.Name = "loadMusicButton";
-            loadMusicButton.Size = new Size(205, 29);
+            loadMusicButton.Size = new Size(412, 29);
             loadMusicButton.TabIndex = 1;
             loadMusicButton.Text = "Load Music";
             loadMusicButton.UseVisualStyleBackColor = true;
@@ -130,7 +142,8 @@
             // 
             currentSongLabel.Anchor = AnchorStyles.Top;
             currentSongLabel.AutoSize = true;
-            currentSongLabel.Location = new Point(255, 23);
+            currentSongLabel.ForeColor = Color.Gainsboro;
+            currentSongLabel.Location = new Point(587, 20);
             currentSongLabel.Name = "currentSongLabel";
             currentSongLabel.Size = new Size(135, 20);
             currentSongLabel.TabIndex = 2;
@@ -138,20 +151,29 @@
             // 
             // playlistListBox
             // 
+            playlistListBox.BackColor = Color.FromArgb(16, 16, 21);
+            playlistListBox.BorderStyle = BorderStyle.FixedSingle;
             playlistListBox.Dock = DockStyle.Fill;
+            playlistListBox.ForeColor = Color.Gainsboro;
             playlistListBox.FormattingEnabled = true;
-            playlistListBox.Location = new Point(214, 3);
+            playlistListBox.Location = new Point(421, 3);
             playlistListBox.Name = "playlistListBox";
-            playlistListBox.Size = new Size(205, 218);
+            playlistListBox.Size = new Size(411, 454);
             playlistListBox.TabIndex = 0;
             playlistListBox.SelectedIndexChanged += playlistListBox_SelectedIndexChanged;
             // 
             // addToPlaylistButton
             // 
+            addToPlaylistButton.BackColor = Color.FromArgb(16, 16, 21);
             addToPlaylistButton.Dock = DockStyle.Fill;
-            addToPlaylistButton.Location = new Point(425, 227);
+            addToPlaylistButton.FlatAppearance.BorderColor = Color.FromArgb(55, 24, 58);
+            addToPlaylistButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            addToPlaylistButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(35, 25, 38);
+            addToPlaylistButton.FlatStyle = FlatStyle.Flat;
+            addToPlaylistButton.ForeColor = Color.Gainsboro;
+            addToPlaylistButton.Location = new Point(838, 463);
             addToPlaylistButton.Name = "addToPlaylistButton";
-            addToPlaylistButton.Size = new Size(206, 29);
+            addToPlaylistButton.Size = new Size(413, 29);
             addToPlaylistButton.TabIndex = 1;
             addToPlaylistButton.Text = "Add to Playlist";
             addToPlaylistButton.UseVisualStyleBackColor = true;
@@ -159,10 +181,16 @@
             // 
             // createPlaylistButton
             // 
+            createPlaylistButton.BackColor = Color.FromArgb(16, 16, 21);
             createPlaylistButton.Dock = DockStyle.Fill;
-            createPlaylistButton.Location = new Point(214, 227);
+            createPlaylistButton.FlatAppearance.BorderColor = Color.FromArgb(55, 24, 58);
+            createPlaylistButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            createPlaylistButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(35, 25, 38);
+            createPlaylistButton.FlatStyle = FlatStyle.Flat;
+            createPlaylistButton.ForeColor = Color.Gainsboro;
+            createPlaylistButton.Location = new Point(421, 463);
             createPlaylistButton.Name = "createPlaylistButton";
-            createPlaylistButton.Size = new Size(205, 29);
+            createPlaylistButton.Size = new Size(411, 29);
             createPlaylistButton.TabIndex = 3;
             createPlaylistButton.Text = "New Playlist";
             createPlaylistButton.UseVisualStyleBackColor = true;
@@ -170,20 +198,29 @@
             // 
             // playlistSongsListBox
             // 
+            playlistSongsListBox.BackColor = Color.FromArgb(16, 16, 21);
+            playlistSongsListBox.BorderStyle = BorderStyle.FixedSingle;
             playlistSongsListBox.Dock = DockStyle.Fill;
+            playlistSongsListBox.ForeColor = Color.Gainsboro;
             playlistSongsListBox.FormattingEnabled = true;
-            playlistSongsListBox.Location = new Point(425, 3);
+            playlistSongsListBox.Location = new Point(838, 3);
             playlistSongsListBox.Name = "playlistSongsListBox";
-            playlistSongsListBox.Size = new Size(206, 218);
+            playlistSongsListBox.Size = new Size(413, 454);
             playlistSongsListBox.TabIndex = 4;
             playlistSongsListBox.SelectedIndexChanged += playlistSongsListBox_SelectedIndexChanged;
             // 
             // removeFromPlaylistButton
             // 
+            removeFromPlaylistButton.BackColor = Color.FromArgb(16, 16, 21);
             removeFromPlaylistButton.Dock = DockStyle.Fill;
-            removeFromPlaylistButton.Location = new Point(425, 262);
+            removeFromPlaylistButton.FlatAppearance.BorderColor = Color.FromArgb(55, 24, 58);
+            removeFromPlaylistButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            removeFromPlaylistButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(35, 25, 38);
+            removeFromPlaylistButton.FlatStyle = FlatStyle.Flat;
+            removeFromPlaylistButton.ForeColor = Color.Gainsboro;
+            removeFromPlaylistButton.Location = new Point(838, 498);
             removeFromPlaylistButton.Name = "removeFromPlaylistButton";
-            removeFromPlaylistButton.Size = new Size(206, 29);
+            removeFromPlaylistButton.Size = new Size(413, 29);
             removeFromPlaylistButton.TabIndex = 5;
             removeFromPlaylistButton.Text = "Remove";
             removeFromPlaylistButton.UseVisualStyleBackColor = true;
@@ -192,7 +229,9 @@
             // durationLabel
             // 
             durationLabel.AutoSize = true;
-            durationLabel.Location = new Point(350, 0);
+            durationLabel.Dock = DockStyle.Right;
+            durationLabel.ForeColor = Color.Gainsboro;
+            durationLabel.Location = new Point(1002, 0);
             durationLabel.Name = "durationLabel";
             durationLabel.Size = new Size(44, 20);
             durationLabel.TabIndex = 7;
@@ -201,6 +240,7 @@
             // currentTimeLabel
             // 
             currentTimeLabel.AutoSize = true;
+            currentTimeLabel.ForeColor = Color.Gainsboro;
             currentTimeLabel.Location = new Point(0, 0);
             currentTimeLabel.Name = "currentTimeLabel";
             currentTimeLabel.Size = new Size(44, 20);
@@ -210,13 +250,13 @@
             // progressBarPanel
             // 
             progressBarPanel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            progressBarPanel.BackColor = Color.LightGray;
+            progressBarPanel.BackColor = Color.FromArgb(30, 30, 36);
             progressBarPanel.Controls.Add(progressFillPanel);
             progressBarPanel.Controls.Add(durationLabel);
             progressBarPanel.Controls.Add(currentTimeLabel);
-            progressBarPanel.Location = new Point(178, 166);
+            progressBarPanel.Location = new Point(92, 163);
             progressBarPanel.Name = "progressBarPanel";
-            progressBarPanel.Size = new Size(400, 42);
+            progressBarPanel.Size = new Size(1046, 42);
             progressBarPanel.TabIndex = 8;
             // 
             // progressFillPanel
@@ -224,7 +264,7 @@
             progressFillPanel.BackColor = Color.FromArgb(107, 23, 209);
             progressFillPanel.Location = new Point(0, 25);
             progressFillPanel.Name = "progressFillPanel";
-            progressFillPanel.Size = new Size(100, 7);
+            progressFillPanel.Size = new Size(44, 7);
             progressFillPanel.TabIndex = 9;
             // 
             // playbackTimer
@@ -235,24 +275,27 @@
             // shuffleButton
             // 
             shuffleButton.Anchor = AnchorStyles.Top;
+            shuffleButton.BackColor = Color.FromArgb(10, 10, 14);
             shuffleButton.FlatAppearance.BorderSize = 0;
-            shuffleButton.FlatAppearance.MouseDownBackColor = Color.LightGray;
-            shuffleButton.FlatAppearance.MouseOverBackColor = Color.Silver;
+            shuffleButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            shuffleButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(45, 28, 48);
             shuffleButton.FlatStyle = FlatStyle.Flat;
             shuffleButton.Font = new Font("Segoe UI Symbol", 16.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            shuffleButton.Location = new Point(607, 116);
+            shuffleButton.ForeColor = Color.Gainsboro;
+            shuffleButton.Location = new Point(982, 105);
             shuffleButton.Name = "shuffleButton";
             shuffleButton.Size = new Size(73, 44);
             shuffleButton.TabIndex = 9;
             shuffleButton.Text = "⤨";
-            shuffleButton.UseVisualStyleBackColor = true;
+            shuffleButton.UseVisualStyleBackColor = false;
             shuffleButton.Click += shuffleButton_Click;
             // 
             // artistLabel
             // 
             artistLabel.Anchor = AnchorStyles.Top;
             artistLabel.AutoSize = true;
-            artistLabel.Location = new Point(222, 56);
+            artistLabel.ForeColor = Color.DarkGray;
+            artistLabel.Location = new Point(564, 53);
             artistLabel.Name = "artistLabel";
             artistLabel.Size = new Size(112, 20);
             artistLabel.TabIndex = 10;
@@ -262,7 +305,8 @@
             // 
             albumLabel.Anchor = AnchorStyles.Top;
             albumLabel.AutoSize = true;
-            albumLabel.Location = new Point(222, 85);
+            albumLabel.ForeColor = Color.DarkGray;
+            albumLabel.Location = new Point(564, 82);
             albumLabel.Name = "albumLabel";
             albumLabel.Size = new Size(121, 20);
             albumLabel.TabIndex = 10;
@@ -272,11 +316,12 @@
             // 
             nextButton.Anchor = AnchorStyles.Top;
             nextButton.FlatAppearance.BorderSize = 0;
-            nextButton.FlatAppearance.MouseDownBackColor = Color.LightGray;
-            nextButton.FlatAppearance.MouseOverBackColor = Color.Silver;
+            nextButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            nextButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(45, 28, 48);
             nextButton.FlatStyle = FlatStyle.Flat;
             nextButton.Font = new Font("Segoe UI Symbol", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            nextButton.Location = new Point(507, 116);
+            nextButton.ForeColor = Color.Gainsboro;
+            nextButton.Location = new Point(882, 105);
             nextButton.Name = "nextButton";
             nextButton.Size = new Size(94, 44);
             nextButton.TabIndex = 11;
@@ -288,11 +333,12 @@
             // 
             previousButton.Anchor = AnchorStyles.Top;
             previousButton.FlatAppearance.BorderSize = 0;
-            previousButton.FlatAppearance.MouseDownBackColor = Color.LightGray;
-            previousButton.FlatAppearance.MouseOverBackColor = Color.Silver;
+            previousButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            previousButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(45, 28, 48);
             previousButton.FlatStyle = FlatStyle.Flat;
             previousButton.Font = new Font("Segoe UI Symbol", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            previousButton.Location = new Point(78, 116);
+            previousButton.ForeColor = Color.Gainsboro;
+            previousButton.Location = new Point(455, 105);
             previousButton.Name = "previousButton";
             previousButton.Size = new Size(94, 44);
             previousButton.TabIndex = 11;
@@ -303,6 +349,7 @@
             // tableLayoutPanel1
             // 
             tableLayoutPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            tableLayoutPanel1.BackColor = Color.FromArgb(10, 10, 14);
             tableLayoutPanel1.ColumnCount = 3;
             tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33351F));
             tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33325F));
@@ -315,22 +362,28 @@
             tableLayoutPanel1.Controls.Add(createPlaylistButton, 1, 1);
             tableLayoutPanel1.Controls.Add(addToPlaylistButton, 2, 1);
             tableLayoutPanel1.Controls.Add(removeFromPlaylistButton, 2, 2);
-            tableLayoutPanel1.Location = new Point(46, 250);
+            tableLayoutPanel1.Location = new Point(34, 198);
             tableLayoutPanel1.Name = "tableLayoutPanel1";
             tableLayoutPanel1.RowCount = 3;
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 35F));
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 35F));
-            tableLayoutPanel1.Size = new Size(634, 294);
+            tableLayoutPanel1.Size = new Size(1254, 530);
             tableLayoutPanel1.TabIndex = 12;
             // 
             // renamePlaylistButton
             // 
+            renamePlaylistButton.BackColor = Color.FromArgb(16, 16, 21);
             tableLayoutPanel1.SetColumnSpan(renamePlaylistButton, 2);
             renamePlaylistButton.Dock = DockStyle.Fill;
-            renamePlaylistButton.Location = new Point(3, 262);
+            renamePlaylistButton.FlatAppearance.BorderColor = Color.FromArgb(55, 24, 58);
+            renamePlaylistButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(75, 28, 76);
+            renamePlaylistButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(35, 25, 38);
+            renamePlaylistButton.FlatStyle = FlatStyle.Flat;
+            renamePlaylistButton.ForeColor = Color.Gainsboro;
+            renamePlaylistButton.Location = new Point(3, 498);
             renamePlaylistButton.Name = "renamePlaylistButton";
-            renamePlaylistButton.Size = new Size(416, 29);
+            renamePlaylistButton.Size = new Size(829, 29);
             renamePlaylistButton.TabIndex = 7;
             renamePlaylistButton.Text = "Rename Playlist";
             renamePlaylistButton.UseVisualStyleBackColor = true;
@@ -340,7 +393,8 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(758, 581);
+            BackColor = Color.FromArgb(10, 10, 14);
+            ClientSize = new Size(1344, 768);
             Controls.Add(tableLayoutPanel1);
             Controls.Add(previousButton);
             Controls.Add(nextButton);
@@ -352,8 +406,9 @@
             Controls.Add(stopbutton);
             Controls.Add(pauseButton);
             Controls.Add(playButton);
+            ForeColor = Color.Gainsboro;
             Icon = (Icon)resources.GetObject("$this.Icon");
-            MinimumSize = new Size(776, 628);
+            MinimumSize = new Size(980, 650);
             Name = "Form1";
             Text = "Crescendo - Music Player";
             progressBarPanel.ResumeLayout(false);
