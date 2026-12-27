@@ -97,7 +97,7 @@ namespace Crescendo
                 songListBox.SelectedItem = selectedSong;
             }
 
-            playButton_Click(this, EventArgs.Empty);
+            PlaySong();
         }
         private void playbackTimer_Tick(object sender, EventArgs e)
         {
@@ -137,6 +137,11 @@ namespace Crescendo
         }
 
         private void playButton_Click(object sender, EventArgs e)
+        {
+            PlaySong();
+        }
+
+        private void PlaySong()
         {
             string? selectedSongName = null;
 
