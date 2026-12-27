@@ -9,6 +9,7 @@ namespace Crescendo
     {
         private IWavePlayer? outputDevice;
         private AudioFileReader? audioFile;
+        private readonly Random _random = new Random();
         // Stores the file path using the song name as the key.
         private Dictionary<string, string> songPaths = new Dictionary<string, string>();
         // Stores each playlist and the songs inside it.
@@ -58,11 +59,9 @@ namespace Crescendo
             // Mix the song order when shuffle is turned on.
             if (isShuffleEnabled)
             {
-                Random random = new Random();
-
                 for (int i = playbackOrder.Count - 1; i > 0; i--)
                 {
-                    int j = random.Next(i + 1);
+                    int j = _random.Next(i + 1);
 
                     string temp = playbackOrder[i];
                     playbackOrder[i] = playbackOrder[j];
