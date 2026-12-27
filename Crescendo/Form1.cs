@@ -11,88 +11,35 @@ namespace Crescendo
     {
         private IWavePlayer? outputDevice;
         private AudioFileReader? audioFile;
-        private readonly Random _random = new Random();
 
-        private List<Song> songs = new List<Song>();
-        private List<Playlist> playlists = new List<Playlist>();
-        private Song? currentSong;
-        private List<Song> playbackOrder = new List<Song>();
-        private int currentSongIndex = -1;
-        private bool isShuffleEnabled = false;
-        private string? playbackSourceKey;
+        private readonly PlaylistManager _playlistManager = new PlaylistManager();
+
         private bool isManualStop = false;
-       
-
-        private string GetPlaybackSourceKey()
-        {
-            if (playlistSongsListBox.SelectedItem is Song ||
-                (songListBox.SelectedItem is not Song &&
-                 playlistListBox.SelectedItem is Playlist selectedPlaylist))
-            {
-                if (playlistListBox.SelectedItem is Playlist playlist)
-                {
-                    return "playlist:" + playlist.Name;
-                }
-            }
-
-            return "library";
-        }
-
-
-
-        private List<Song> GetCurrentSongs()
-        {
-            if (playlistSongsListBox.SelectedItem is Song ||
-                (songListBox.SelectedItem is not Song &&
-                 playlistListBox.SelectedItem is Playlist selectedPlaylist))
-            {
-                if (playlistListBox.SelectedItem is Playlist playlist)
-                {
-                    return new List<Song>(playlist.Songs);
-                }
-            }
-
-            return new List<Song>(songs);
-        }
-
+        private bool arePlaylistSongsHidden = false;
 
         private void UpdatePlaybackOrder()
         {
-            playbackOrder = GetCurrentSongs();
-
-            if (isShuffleEnabled)
-            {
-                for (int i = playbackOrder.Count - 1; i > 0; i--)
-                {
-                    int j = _random.Next(i + 1);
-
-                    Song temp = playbackOrder[i];
-                    playbackOrder[i] = playbackOrder[j];
-                    playbackOrder[j] = temp;
-                }
-            }
-
-            currentSongIndex = playbackOrder.FindIndex(
-                song => song.FilePath == currentSong?.FilePath);
-
-            playbackSourceKey = GetPlaybackSourceKey();
+            _playlistManager.UpdatePlaybackOrder();
         }
 
         private void PlaySongFromOrder()
         {
-            if (playbackOrder.Count == 0)
+            if (_playlistManager.PlaybackOrder.Count == 0)
             {
                 return;
             }
 
-            if (currentSongIndex < 0 || currentSongIndex >= playbackOrder.Count)
+            int index = _playlistManager.CurrentSongIndex;
+
+            if (index < 0 || index >= _playlistManager.PlaybackOrder.Count)
             {
-                currentSongIndex = 0;
+                _playlistManager.SetCurrentSongIndex(0);
+                index = 0;
             }
 
-            Song selectedSong = playbackOrder[currentSongIndex];
+            Song selectedSong = _playlistManager.PlaybackOrder[index];
 
-            if (playbackSourceKey != null && playbackSourceKey.StartsWith("playlist:"))
+            if (_playlistManager.CurrentPlaylist != null)
             {
                 playlistSongsListBox.SelectedItem = selectedSong;
             }
@@ -121,7 +68,9 @@ namespace Crescendo
         public Form1()
         {
             InitializeComponent();
+
             playlistListBox.MouseDown += playlistListBox_MouseDown;
+
             songListBox.DisplayMember = nameof(Song.DisplayName);
             playlistSongsListBox.DisplayMember = nameof(Song.DisplayName);
             playlistListBox.DisplayMember = nameof(Playlist.Name);
@@ -157,12 +106,18 @@ namespace Crescendo
 
                 Song song = new Song(selectedFilePath, songName, title, artist, album);
 
-                if (!songs.Exists(existingSong => existingSong.FilePath == selectedFilePath))
+                if (_playlistManager.AddSong(song))
                 {
-                    songs.Add(song);
                     songListBox.Items.Add(song);
-
                     UpdatePlaybackOrder();
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "This song is already in your music library.",
+                        "Duplicate Song",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
                 }
             }
         }
@@ -184,14 +139,14 @@ namespace Crescendo
             {
                 selectedSong = playlistSong;
             }
-            else if (playlistListBox.SelectedItem is Playlist selectedPlaylist)
+            else if (playlistListBox.SelectedItem is Playlist)
             {
                 UpdatePlaybackOrder();
 
-                if (playbackOrder.Count > 0)
+                if (_playlistManager.PlaybackOrder.Count > 0)
                 {
-                    currentSongIndex = 0;
-                    selectedSong = playbackOrder[currentSongIndex];
+                    _playlistManager.SetCurrentSongIndex(0);
+                    selectedSong = _playlistManager.PlaybackOrder[0];
                     playlistSongsListBox.SelectedItem = selectedSong;
                 }
             }
@@ -202,23 +157,14 @@ namespace Crescendo
                 return;
             }
 
-            // The rest of your existing playback code continues here.
-
-            string sourceKey = GetPlaybackSourceKey();
-
-            if (playbackSourceKey != sourceKey || playbackOrder.Count == 0)
-            {
-                UpdatePlaybackOrder();
-            }
-
-            int selectedIndex = playbackOrder.FindIndex(
+            int selectedIndex = _playlistManager.PlaybackOrder.FindIndex(
                 song => song.FilePath == selectedSong.FilePath);
 
             if (selectedIndex == -1)
             {
                 UpdatePlaybackOrder();
 
-                selectedIndex = playbackOrder.FindIndex(
+                selectedIndex = _playlistManager.PlaybackOrder.FindIndex(
                     song => song.FilePath == selectedSong.FilePath);
             }
 
@@ -227,9 +173,9 @@ namespace Crescendo
                 return;
             }
 
-            currentSongIndex = selectedIndex;
+            _playlistManager.SetCurrentSongIndex(selectedIndex);
 
-            if (currentSong?.FilePath != selectedSong.FilePath)
+            if (_playlistManager.CurrentSong?.FilePath != selectedSong.FilePath)
             {
                 isManualStop = true;
 
@@ -252,7 +198,7 @@ namespace Crescendo
                 audioFile = new AudioFileReader(selectedSong.FilePath);
                 outputDevice.Init(audioFile);
 
-                currentSong = selectedSong;
+                _playlistManager.SetCurrentSong(selectedSong);
 
                 currentSongLabel.Text = "Now Playing: " + selectedSong.DisplayName;
                 artistLabel.Text = "Artist: " + selectedSong.Artist;
@@ -276,6 +222,11 @@ namespace Crescendo
 
         private void stopbutton_Click(object sender, EventArgs e)
         {
+            StopPlayback();
+        }
+
+        private void StopPlayback()
+        {
             isManualStop = true;
 
             playbackTimer.Stop();
@@ -287,7 +238,7 @@ namespace Crescendo
             audioFile?.Dispose();
             audioFile = null;
 
-            currentSong = null;
+            _playlistManager.SetCurrentSong(null);
 
             currentTimeLabel.Text = "00:00";
             progressFillPanel.Width = 1;
@@ -307,16 +258,12 @@ namespace Crescendo
                 return;
             }
 
-            bool alreadyAdded = selectedPlaylist.Songs.Exists(
-                song => song.FilePath == selectedSong.FilePath);
-
-            if (alreadyAdded)
+            if (!_playlistManager.AddSongToPlaylist(selectedPlaylist, selectedSong))
             {
                 MessageBox.Show("This song is already in the selected playlist.");
                 return;
             }
 
-            selectedPlaylist.Songs.Add(selectedSong);
             playlistSongsListBox.Items.Add(selectedSong);
 
             UpdatePlaybackOrder();
@@ -331,35 +278,43 @@ namespace Crescendo
 
             if (string.IsNullOrWhiteSpace(playlistName))
             {
+                MessageBox.Show(
+                    "Please enter a playlist name.",
+                    "Invalid Playlist Name",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
                 return;
             }
 
             playlistName = playlistName.Trim();
 
-            if (playlists.Exists(playlist => playlist.Name == playlistName))
+            Playlist? newPlaylist = _playlistManager.CreatePlaylist(playlistName);
+
+            if (newPlaylist == null)
             {
                 MessageBox.Show("A playlist with that name already exists.");
                 return;
             }
 
-            Playlist newPlaylist = new Playlist(playlistName);
-
-            playlists.Add(newPlaylist);
             playlistListBox.Items.Add(newPlaylist);
         }
 
-
         private void playlistListBox_SelectedIndexChanged(object sender, EventArgs e)
         {
+            arePlaylistSongsHidden = false;
             playlistSongsListBox.Items.Clear();
 
             if (playlistListBox.SelectedItem is not Playlist selectedPlaylist)
             {
+                _playlistManager.SetCurrentPlaylist(null);
                 UpdatePlaybackOrder();
                 return;
             }
 
             songListBox.ClearSelected();
+
+            _playlistManager.SetCurrentPlaylist(selectedPlaylist);
 
             foreach (Song song in selectedPlaylist.Songs)
             {
@@ -368,7 +323,6 @@ namespace Crescendo
 
             UpdatePlaybackOrder();
         }
-
 
         private void removeFromPlaylistButton_Click(object sender, EventArgs e)
         {
@@ -380,8 +334,7 @@ namespace Crescendo
                     return;
                 }
 
-                selectedPlaylist.Songs.RemoveAll(
-                    song => song.FilePath == selectedSong.FilePath);
+                _playlistManager.RemoveSongFromPlaylist(selectedPlaylist, selectedSong);
 
                 playlistSongsListBox.Items.Remove(selectedSong);
 
@@ -399,16 +352,14 @@ namespace Crescendo
 
                 if (result == DialogResult.Yes)
                 {
+                    if (_playlistManager.CurrentSong?.FilePath == librarySong.FilePath)
+                    {
+                        StopPlayback();
+                    }
+
                     songListBox.Items.Remove(librarySong);
 
-                    songs.RemoveAll(
-                        song => song.FilePath == librarySong.FilePath);
-
-                    foreach (Playlist playlist in playlists)
-                    {
-                        playlist.Songs.RemoveAll(
-                            song => song.FilePath == librarySong.FilePath);
-                    }
+                    _playlistManager.RemoveSongFromLibrary(librarySong);
 
                     playlistSongsListBox.Items.Remove(librarySong);
 
@@ -428,8 +379,8 @@ namespace Crescendo
 
                 if (result == DialogResult.Yes)
                 {
+                    _playlistManager.RemovePlaylist(playlistToRemove);
 
-                    playlists.Remove(playlistToRemove);
                     playlistListBox.Items.Remove(playlistToRemove);
 
                     playlistSongsListBox.Items.Clear();
@@ -443,7 +394,6 @@ namespace Crescendo
                     }
 
                     UpdatePlaybackOrder();
-
                 }
 
                 return;
@@ -457,6 +407,12 @@ namespace Crescendo
             if (playlistSongsListBox.SelectedItem is Song)
             {
                 songListBox.ClearSelected();
+
+                if (playlistListBox.SelectedItem is Playlist selectedPlaylist)
+                {
+                    _playlistManager.SetCurrentPlaylist(selectedPlaylist);
+                }
+
                 UpdatePlaybackOrder();
             }
         }
@@ -466,11 +422,15 @@ namespace Crescendo
             if (songListBox.SelectedItem is Song)
             {
                 playlistSongsListBox.ClearSelected();
+
+                if (_playlistManager.CurrentPlaylist != null)
+                {
+                    _playlistManager.SetCurrentPlaylist(null);
+                }
+
                 UpdatePlaybackOrder();
             }
         }
-
-
 
         private void renamePlaylistButton_Click(object sender, EventArgs e)
         {
@@ -499,15 +459,13 @@ namespace Crescendo
                 return;
             }
 
-            if (playlists.Exists(playlist => playlist.Name == newName))
+            if (!_playlistManager.RenamePlaylist(selectedPlaylist, newName))
             {
                 MessageBox.Show("A playlist with that name already exists.");
                 return;
             }
 
             int selectedIndex = playlistListBox.SelectedIndex;
-
-            selectedPlaylist.Name = newName;
 
             playlistListBox.BeginUpdate();
 
@@ -518,31 +476,28 @@ namespace Crescendo
 
             playlistListBox.EndUpdate();
 
-            if (playbackSourceKey == "playlist:" + oldName)
-            {
-                playbackSourceKey = "playlist:" + newName;
-            }
-
             UpdatePlaybackOrder();
         }
 
-
         private void shuffleButton_Click(object sender, EventArgs e)
         {
-            if (songListBox.Items.Count == 0)
+            if (_playlistManager.PlaybackOrder.Count == 0)
+            {
+                UpdatePlaybackOrder();
+            }
+
+            if (_playlistManager.PlaybackOrder.Count == 0)
             {
                 MessageBox.Show("Please load some songs first.");
                 return;
             }
 
-            isShuffleEnabled = !isShuffleEnabled;
-
-            UpdatePlaybackOrder();
+            _playlistManager.ToggleShuffle();
 
             shuffleButton.Text = "🔀";
             shuffleButton.UseVisualStyleBackColor = false;
 
-            if (isShuffleEnabled)
+            if (_playlistManager.IsShuffleEnabled)
             {
                 shuffleButton.BackColor = System.Drawing.Color.LightSkyBlue;
             }
@@ -554,48 +509,41 @@ namespace Crescendo
 
         private void previousButton_Click(object sender, EventArgs e)
         {
-            if (playbackOrder.Count == 0)
+            if (songListBox.SelectedItem is Song)
             {
-                UpdatePlaybackOrder();
+                _playlistManager.SetCurrentPlaylist(null);
+            }
+            else if (playlistListBox.SelectedItem is Playlist selectedPlaylist)
+            {
+                _playlistManager.SetCurrentPlaylist(selectedPlaylist);
             }
 
-            if (playbackOrder.Count == 0)
+            if (_playlistManager.PlaybackOrder.Count == 0)
             {
                 return;
             }
 
-            if (currentSongIndex <= 0)
-            {
-                currentSongIndex = playbackOrder.Count - 1;
-            }
-            else
-            {
-                currentSongIndex--;
-            }
+            _playlistManager.MoveToPreviousSong();
 
             PlaySongFromOrder();
         }
-
         private void nextButton_Click(object sender, EventArgs e)
         {
-            if (playbackOrder.Count == 0)
+            if (songListBox.SelectedItem is Song)
             {
-                UpdatePlaybackOrder();
+                _playlistManager.SetCurrentPlaylist(null);
+            }
+            else if (playlistListBox.SelectedItem is Playlist selectedPlaylist)
+            {
+                _playlistManager.SetCurrentPlaylist(selectedPlaylist);
             }
 
-            if (playbackOrder.Count == 0)
+            if (_playlistManager.PlaybackOrder.Count == 0)
             {
                 return;
             }
 
-            if (currentSongIndex >= playbackOrder.Count - 1)
-            {
-                currentSongIndex = 0;
-            }
-            else
-            {
-                currentSongIndex++;
-            }
+            _playlistManager.MoveToNextSong();
 
             PlaySongFromOrder();
         }
@@ -622,32 +570,38 @@ namespace Crescendo
                     return;
                 }
 
-                if (playbackOrder.Count == 0)
+                if (_playlistManager.PlaybackOrder.Count == 0)
                 {
                     return;
                 }
 
-                currentSongIndex++;
-
-                if (currentSongIndex >= playbackOrder.Count)
-                {
-                    currentSongIndex = 0;
-                }
+                _playlistManager.MoveToNextSong();
 
                 PlaySongFromOrder();
             }));
         }
-        private void playlistListBox_MouseDown(object sender, MouseEventArgs e)
+
+        private void playlistListBox_MouseDown(object? sender, MouseEventArgs e)
         {
             int clickedIndex = playlistListBox.IndexFromPoint(e.Location);
 
             if (clickedIndex != ListBox.NoMatches &&
                 clickedIndex == playlistListBox.SelectedIndex)
             {
-                playlistSongsListBox.Items.Clear();
+                arePlaylistSongsHidden = !arePlaylistSongsHidden;
+
+                if (arePlaylistSongsHidden)
+                {
+                    playlistSongsListBox.Items.Clear();
+                }
+                else if (playlistListBox.SelectedItem is Playlist selectedPlaylist)
+                {
+                    foreach (Song song in selectedPlaylist.Songs)
+                    {
+                        playlistSongsListBox.Items.Add(song);
+                    }
+                }
             }
         }
-
-
     }
 }
