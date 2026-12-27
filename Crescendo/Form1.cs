@@ -19,6 +19,7 @@ namespace Crescendo
         private int currentSongIndex = -1;
         private bool isShuffleEnabled = false;
         private string? playbackSourceKey;
+        private bool isManualStop = false;
 
         private string GetPlaybackSourceKey()
         {
@@ -121,6 +122,7 @@ namespace Crescendo
 
             songListBox.DisplayMember = nameof(Song.DisplayName);
             playlistSongsListBox.DisplayMember = nameof(Song.DisplayName);
+            
         }
 
         private void loadMusicButton_Click(object sender, EventArgs e)
@@ -207,21 +209,34 @@ namespace Crescendo
                 selectedIndex = playbackOrder.IndexOf(selectedSongPath);
             }
 
-            currentSongIndex = selectedIndex;
-
-            if (outputDevice == null)
+            if (selectedIndex == -1)
             {
-                outputDevice = new WaveOut();
+                return;
             }
+
+            currentSongIndex = selectedIndex;
 
             if (currentSongName != selectedSongPath)
             {
-                // Stop and dispose the previous audio resources.
-                outputDevice.Stop();
-                outputDevice.Dispose();
-                outputDevice = new WaveOut();
+                // Prevent the previous song from triggering automatic advancement.
+                isManualStop = true;
+
+                if (outputDevice != null)
+                {
+                    WaveOut oldOutputDevice = (WaveOut)outputDevice;
+                    outputDevice = null;
+
+                    oldOutputDevice.Stop();
+                    oldOutputDevice.Dispose();
+                }
 
                 audioFile?.Dispose();
+                audioFile = null;
+
+                // Create a new output device and subscribe to its event.
+                WaveOut newOutputDevice = new WaveOut();
+                newOutputDevice.PlaybackStopped += OutputDevice_PlaybackStopped;
+                outputDevice = newOutputDevice;
 
                 audioFile = new AudioFileReader(selectedSongPath);
                 outputDevice.Init(audioFile);
@@ -229,10 +244,10 @@ namespace Crescendo
                 currentSongName = selectedSongPath;
 
                 currentSongLabel.Text = "Now Playing: " + selectedSong.DisplayName;
-
-                // Display the artist and album information stored for this song.
                 artistLabel.Text = "Artist: " + selectedSong.Artist;
                 albumLabel.Text = "Album: " + selectedSong.Album;
+
+                isManualStop = false;
             }
 
             // Start the song and the timer that updates the progress bar.
@@ -252,7 +267,9 @@ namespace Crescendo
 
         private void stopbutton_Click(object sender, EventArgs e)
         {
-            // Stop playback and release the audio resources.
+            // Prevent manual stopping from triggering automatic advancement.
+            isManualStop = true;
+
             playbackTimer.Stop();
 
             outputDevice?.Stop();
@@ -499,6 +516,7 @@ namespace Crescendo
 
         private void previousButton_Click(object sender, EventArgs e)
         {
+            isManualStop = true;
             // Move to the previous song in the current order.
             if (playbackOrder.Count == 0)
             {
@@ -524,6 +542,7 @@ namespace Crescendo
 
         private void nextButton_Click(object sender, EventArgs e)
         {
+            isManualStop = true;
             // Move to the next song in the current order.
             if (playbackOrder.Count == 0)
             {
@@ -544,7 +563,46 @@ namespace Crescendo
                 currentSongIndex++;
             }
 
+            isManualStop = false;
             PlaySongFromOrder();
+        }
+        private void OutputDevice_PlaybackStopped(object? sender, StoppedEventArgs e)
+        {
+            if (isManualStop || IsDisposed || !IsHandleCreated ||
+                !ReferenceEquals(sender, outputDevice))
+            {
+                return;
+            }
+
+            BeginInvoke(new Action(() =>
+            {
+                // Ignore events from an old or manually stopped output device.
+                if (IsDisposed || isManualStop ||
+                    !ReferenceEquals(sender, outputDevice))
+                {
+                    return;
+                }
+
+                if (e.Exception != null)
+                {
+                    MessageBox.Show("Playback error: " + e.Exception.Message);
+                    return;
+                }
+
+                if (playbackOrder.Count == 0)
+                {
+                    return;
+                }
+
+                currentSongIndex++;
+
+                if (currentSongIndex >= playbackOrder.Count)
+                {
+                    currentSongIndex = 0;
+                }
+
+                PlaySongFromOrder();
+            }));
         }
     }
 }
