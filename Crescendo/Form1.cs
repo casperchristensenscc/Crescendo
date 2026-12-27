@@ -12,6 +12,7 @@ namespace Crescendo
         private readonly Random _random = new Random();
         // Stores the file path using the song name as the key.
         private Dictionary<string, string> songPaths = new Dictionary<string, string>();
+        private List<Song> songs = new List<Song>();
         // Stores each playlist and the songs inside it.
         private Dictionary<string, List<string>> playlists = new Dictionary<string, List<string>>();
         private string? currentSongName;
@@ -130,7 +131,29 @@ namespace Crescendo
                 string selectedFilePath = openFileDialog.FileName;
                 string songName = Path.GetFileNameWithoutExtension(selectedFilePath);
 
-                // Save the path and show the song name in the list.
+                string title = songName;
+                string artist = "Unknown";
+                string album = "Unknown";
+
+                // Read the song information from its metadata.
+                try
+                {
+                    using (TagLib.File file = TagLib.File.Create(selectedFilePath))
+                    {
+                        title = file.Tag.Title ?? songName;
+                        artist = file.Tag.FirstPerformer ?? "Unknown";
+                        album = file.Tag.Album ?? "Unknown";
+                    }
+                }
+                catch
+                {
+                    // Keep the default information if the metadata cannot be read.
+                }
+
+                // Store the song information and its file path.
+                Song song = new Song(selectedFilePath, songName, title, artist, album);
+                songs.Add(song);
+
                 songPaths[songName] = selectedFilePath;
                 songListBox.Items.Add(songName);
             }
@@ -203,18 +226,11 @@ namespace Crescendo
 
                 currentSongLabel.Text = "Now Playing: " + selectedSongName;
 
-                // Read the artist and album information from the music file.
-                try
-                {
-                    var file = TagLib.File.Create(selectedFilePath);
-                    artistLabel.Text = "Artist: " + (file.Tag.FirstPerformer ?? "Unknown");
-                    albumLabel.Text = "Album: " + (file.Tag.Album ?? "Unknown");
-                }
-                catch
-                {
-                    artistLabel.Text = "Artist: Unknown";
-                    albumLabel.Text = "Album: Unknown";
-                }
+                // Display the artist and album information stored for this song.
+                Song? selectedSong = songs.Find(song => song.DisplayName == selectedSongName);
+
+                artistLabel.Text = "Artist: " + (selectedSong?.Artist ?? "Unknown");
+                albumLabel.Text = "Album: " + (selectedSong?.Album ?? "Unknown");
             }
 
             // Start the song and the timer that updates the progress bar.
