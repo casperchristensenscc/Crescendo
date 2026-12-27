@@ -160,6 +160,8 @@ namespace Crescendo
                 {
                     songs.Add(selectedFilePath, song);
                     songListBox.Items.Add(song);
+
+                    UpdatePlaybackOrder();
                 }
             }
         }
@@ -277,6 +279,7 @@ namespace Crescendo
             playlists[selectedPlaylist].Add(selectedSong.FilePath);
 
             playlistSongsListBox.Items.Add(selectedSong);
+            UpdatePlaybackOrder();
         }
 
         private void createPlaylistButton_Click(object sender, EventArgs e)
@@ -323,6 +326,7 @@ namespace Crescendo
                     playlistSongsListBox.Items.Add(song);
                 }
             }
+            UpdatePlaybackOrder();
         }
 
 
@@ -340,7 +344,7 @@ namespace Crescendo
 
                 playlists[selectedPlaylist].Remove(selectedSong.FilePath);
                 playlistSongsListBox.Items.Remove(selectedSong);
-
+                UpdatePlaybackOrder();
                 return;
             }
 
@@ -363,6 +367,7 @@ namespace Crescendo
                     }
 
                     playlistSongsListBox.Items.Remove(librarySong);
+                    UpdatePlaybackOrder();
                 }
 
                 return;
@@ -382,6 +387,7 @@ namespace Crescendo
                     playlists.Remove(playlistToRemove);
                     playlistListBox.Items.Remove(playlistToRemove);
                     playlistSongsListBox.Items.Clear();
+                    UpdatePlaybackOrder();
                 }
 
                 return;
@@ -447,6 +453,7 @@ namespace Crescendo
             {
                 playbackSourceKey = "playlist:" + newName;
             }
+            UpdatePlaybackOrder();
         }
 
 
