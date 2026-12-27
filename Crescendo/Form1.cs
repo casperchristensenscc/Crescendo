@@ -216,8 +216,10 @@ namespace Crescendo
 
             if (currentSongName != selectedSongPath)
             {
-                // Stop the old song before loading the new one.
+                // Stop and dispose the previous audio resources.
                 outputDevice.Stop();
+                outputDevice.Dispose();
+                outputDevice = new WaveOut();
 
                 audioFile?.Dispose();
 
@@ -250,15 +252,20 @@ namespace Crescendo
 
         private void stopbutton_Click(object sender, EventArgs e)
         {
-            // Stop the song and return it to the beginning.
-            if (outputDevice != null && audioFile != null)
-            {
-                outputDevice.Stop();
-                playbackTimer.Stop();
-                audioFile.Position = 0;
-                currentTimeLabel.Text = "00:00";
-                progressFillPanel.Width = 1;
-            }
+            // Stop playback and release the audio resources.
+            playbackTimer.Stop();
+
+            outputDevice?.Stop();
+            outputDevice?.Dispose();
+            outputDevice = null;
+
+            audioFile?.Dispose();
+            audioFile = null;
+
+            currentSongName = null;
+
+            currentTimeLabel.Text = "00:00";
+            progressFillPanel.Width = 1;
         }
 
         private void addToPlaylistButton_Click(object sender, EventArgs e)
