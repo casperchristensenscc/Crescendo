@@ -22,9 +22,9 @@ namespace Crescendo
         private string GetPlaybackSourceKey()
         {
             // Tells the player whether it is using the library or a playlist.
-            if (playlistSongsListBox.SelectedItem is string)
+            if (playlistListBox.SelectedItem is string selectedPlaylist)
             {
-                return "playlist:" + playlistListBox.SelectedItem;
+                return "playlist:" + selectedPlaylist;
             }
 
             return "library";
@@ -35,12 +35,9 @@ namespace Crescendo
             List<string> songs = new List<string>();
 
             // Get songs from the selected playlist, if there is one.
-            if (playlistSongsListBox.SelectedItem is string)
+            if (playlistListBox.SelectedItem is string selectedPlaylist)
             {
-                if (playlistListBox.SelectedItem is string selectedPlaylist)
-                {
-                    songs.AddRange(playlists[selectedPlaylist]);
-                }
+                songs.AddRange(playlists[selectedPlaylist]);
             }
             else
             {
@@ -326,26 +323,6 @@ namespace Crescendo
                 return;
             }
 
-            // If no playlist song is selected, remove the selected playlist.
-            if (playlistListBox.SelectedItem is string playlistToRemove)
-            {
-                DialogResult result = MessageBox.Show(
-                    "Are you sure you want to remove this playlist?",
-                    "Remove Playlist",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
-
-                if (result == DialogResult.Yes)
-                {
-                    playlists.Remove(playlistToRemove);
-                    playlistListBox.Items.Remove(playlistToRemove);
-                    playlistSongsListBox.Items.Clear();
-                }
-
-                return;
-            }
-
-
             if (songListBox.SelectedItem is string librarySong)
             {
                 DialogResult result = MessageBox.Show(
@@ -370,6 +347,25 @@ namespace Crescendo
                 return;
             }
 
+            // If no playlist song or library song is selected, remove the selected playlist.
+            if (playlistListBox.SelectedItem is string playlistToRemove)
+            {
+                DialogResult result = MessageBox.Show(
+                    "Are you sure you want to remove this playlist?",
+                    "Remove Playlist",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                if (result == DialogResult.Yes)
+                {
+                    playlists.Remove(playlistToRemove);
+                    playlistListBox.Items.Remove(playlistToRemove);
+                    playlistSongsListBox.Items.Clear();
+                }
+
+                return;
+            }
+
             MessageBox.Show("Please select a song or playlist to remove.");
         }
 
@@ -381,6 +377,7 @@ namespace Crescendo
         private void songListBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             playlistSongsListBox.ClearSelected();
+
         }
 
 
