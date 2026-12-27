@@ -516,7 +516,7 @@ namespace Crescendo
 
         private void previousButton_Click(object sender, EventArgs e)
         {
-            isManualStop = true;
+            
             // Move to the previous song in the current order.
             if (playbackOrder.Count == 0)
             {
@@ -542,7 +542,7 @@ namespace Crescendo
 
         private void nextButton_Click(object sender, EventArgs e)
         {
-            isManualStop = true;
+           
             // Move to the next song in the current order.
             if (playbackOrder.Count == 0)
             {
