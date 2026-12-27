@@ -11,8 +11,7 @@ namespace Crescendo
         private AudioFileReader? audioFile;
         private readonly Random _random = new Random();
         // Stores the file path using the song name as the key.
-        private Dictionary<string, string> songPaths = new Dictionary<string, string>();
-        private List<Song> songs = new List<Song>();
+        private Dictionary<string, Song> songs = new Dictionary<string, Song>();
         // Stores each playlist and the songs inside it.
         private Dictionary<string, List<string>> playlists = new Dictionary<string, List<string>>();
         private string? currentSongName;
@@ -34,25 +33,21 @@ namespace Crescendo
 
         private List<string> GetCurrentSongs()
         {
-            List<string> songs = new List<string>();
+            List<string> songPaths = new List<string>();
 
             // Get songs from the selected playlist, if there is one.
             if (playlistListBox.SelectedItem is string selectedPlaylist)
             {
-                songs.AddRange(playlists[selectedPlaylist]);
+                songPaths.AddRange(playlists[selectedPlaylist]);
             }
             else
             {
                 // Otherwise, use all songs in the music library.
-                foreach (string song in songListBox.Items)
-                {
-                    songs.Add(song);
-                }
+                songPaths.AddRange(songs.Keys);
             }
 
-            return songs;
+            return songPaths;
         }
-
         private void UpdatePlaybackOrder()
         {
             playbackOrder = GetCurrentSongs();
@@ -87,7 +82,12 @@ namespace Crescendo
                 currentSongIndex = 0;
             }
 
-            string selectedSong = playbackOrder[currentSongIndex];
+            string selectedSongPath = playbackOrder[currentSongIndex];
+
+            if (!songs.TryGetValue(selectedSongPath, out Song? selectedSong))
+            {
+                return;
+            }
 
             if (playbackSourceKey != null && playbackSourceKey.StartsWith("playlist:"))
             {
@@ -118,6 +118,9 @@ namespace Crescendo
         {
             // Load the controls created by the Windows Forms Designer.
             InitializeComponent();
+
+            songListBox.DisplayMember = nameof(Song.DisplayName);
+            playlistSongsListBox.DisplayMember = nameof(Song.DisplayName);
         }
 
         private void loadMusicButton_Click(object sender, EventArgs e)
@@ -150,12 +153,14 @@ namespace Crescendo
                     // Keep the default information if the metadata cannot be read.
                 }
 
-                // Store the song information and its file path.
+                // Store the song using its full file path.
                 Song song = new Song(selectedFilePath, songName, title, artist, album);
-                songs.Add(song);
 
-                songPaths[songName] = selectedFilePath;
-                songListBox.Items.Add(songName);
+                if (!songs.ContainsKey(selectedFilePath))
+                {
+                    songs.Add(selectedFilePath, song);
+                    songListBox.Items.Add(song);
+                }
             }
         }
 
@@ -166,24 +171,25 @@ namespace Crescendo
 
         private void PlaySong()
         {
-            string? selectedSongName = null;
+            Song? selectedSong = null;
 
             // Check whether the song was selected from a playlist or the library.
-            if (playlistSongsListBox.SelectedItem is string playlistSong)
+            if (playlistSongsListBox.SelectedItem is Song playlistSong)
             {
-                selectedSongName = playlistSong;
+                selectedSong = playlistSong;
             }
-            else if (songListBox.SelectedItem is string librarySong)
+            else if (songListBox.SelectedItem is Song librarySong)
             {
-                selectedSongName = librarySong;
+                selectedSong = librarySong;
             }
 
-            if (selectedSongName == null)
+            if (selectedSong == null)
             {
                 MessageBox.Show("Please select a song to play.");
                 return;
             }
 
+            string selectedSongPath = selectedSong.FilePath;
             string sourceKey = GetPlaybackSourceKey();
 
             if (playbackSourceKey != sourceKey || playbackOrder.Count == 0)
@@ -191,12 +197,12 @@ namespace Crescendo
                 UpdatePlaybackOrder();
             }
 
-            int selectedIndex = playbackOrder.IndexOf(selectedSongName);
+            int selectedIndex = playbackOrder.IndexOf(selectedSongPath);
 
             if (selectedIndex == -1)
             {
                 UpdatePlaybackOrder();
-                selectedIndex = playbackOrder.IndexOf(selectedSongName);
+                selectedIndex = playbackOrder.IndexOf(selectedSongPath);
             }
 
             currentSongIndex = selectedIndex;
@@ -206,31 +212,23 @@ namespace Crescendo
                 outputDevice = new WaveOut();
             }
 
-            if (currentSongName != selectedSongName)
+            if (currentSongName != selectedSongPath)
             {
-                if (!songPaths.TryGetValue(selectedSongName, out string? selectedFilePath))
-                {
-                    MessageBox.Show("Could not find the file for this song.");
-                    return;
-                }
-
                 // Stop the old song before loading the new one.
                 outputDevice.Stop();
 
                 audioFile?.Dispose();
 
-                audioFile = new AudioFileReader(selectedFilePath);
+                audioFile = new AudioFileReader(selectedSongPath);
                 outputDevice.Init(audioFile);
 
-                currentSongName = selectedSongName;
+                currentSongName = selectedSongPath;
 
-                currentSongLabel.Text = "Now Playing: " + selectedSongName;
+                currentSongLabel.Text = "Now Playing: " + selectedSong.DisplayName;
 
                 // Display the artist and album information stored for this song.
-                Song? selectedSong = songs.Find(song => song.DisplayName == selectedSongName);
-
-                artistLabel.Text = "Artist: " + (selectedSong?.Artist ?? "Unknown");
-                albumLabel.Text = "Album: " + (selectedSong?.Album ?? "Unknown");
+                artistLabel.Text = "Artist: " + selectedSong.Artist;
+                albumLabel.Text = "Album: " + selectedSong.Album;
             }
 
             // Start the song and the timer that updates the progress bar.
@@ -264,7 +262,7 @@ namespace Crescendo
         private void addToPlaylistButton_Click(object sender, EventArgs e)
         {
             // Add the selected library song to the selected playlist.
-            if (songListBox.SelectedItem is not string selectedSong)
+            if (songListBox.SelectedItem is not Song selectedSong)
             {
                 MessageBox.Show("Please select a song first.");
                 return;
@@ -276,7 +274,7 @@ namespace Crescendo
                 return;
             }
 
-            playlists[selectedPlaylist].Add(selectedSong);
+            playlists[selectedPlaylist].Add(selectedSong.FilePath);
 
             playlistSongsListBox.Items.Add(selectedSong);
         }
@@ -318,9 +316,12 @@ namespace Crescendo
 
             playlistSongsListBox.Items.Clear();
 
-            foreach (string song in playlists[selectedPlaylist])
+            foreach (string songPath in playlists[selectedPlaylist])
             {
-                playlistSongsListBox.Items.Add(song);
+                if (songs.TryGetValue(songPath, out Song? song))
+                {
+                    playlistSongsListBox.Items.Add(song);
+                }
             }
         }
 
@@ -329,7 +330,7 @@ namespace Crescendo
         private void removeFromPlaylistButton_Click(object sender, EventArgs e)
         {
             // Remove the selected song from a playlist.
-            if (playlistSongsListBox.SelectedItem is string selectedSong)
+            if (playlistSongsListBox.SelectedItem is Song selectedSong)
             {
                 if (playlistListBox.SelectedItem is not string selectedPlaylist)
                 {
@@ -337,13 +338,13 @@ namespace Crescendo
                     return;
                 }
 
-                playlists[selectedPlaylist].Remove(selectedSong);
+                playlists[selectedPlaylist].Remove(selectedSong.FilePath);
                 playlistSongsListBox.Items.Remove(selectedSong);
 
                 return;
             }
 
-            if (songListBox.SelectedItem is string librarySong)
+            if (songListBox.SelectedItem is Song librarySong)
             {
                 DialogResult result = MessageBox.Show(
                     "Remove this song from the library and all playlists? The audio file on your computer will not be deleted.",
@@ -354,11 +355,11 @@ namespace Crescendo
                 if (result == DialogResult.Yes)
                 {
                     songListBox.Items.Remove(librarySong);
-                    songPaths.Remove(librarySong);
+                    songs.Remove(librarySong.FilePath);
 
-                    foreach (List<string> songs in playlists.Values)
+                    foreach (List<string> playlistSongs in playlists.Values)
                     {
-                        songs.RemoveAll(song => song == librarySong);
+                        playlistSongs.RemoveAll(songPath => songPath == librarySong.FilePath);
                     }
 
                     playlistSongsListBox.Items.Remove(librarySong);
